@@ -234,7 +234,7 @@ a.btnlink:hover{filter:brightness(1.1)}
   <!-- deneme -->
   <section id="deneme">
     <header><h2>Deneme sınavı</h2><span class="eyebrow">çıkan sınavla aynı biçim</span></header>
-    <p class="muted">Daha önce çıkan sınavla aynı biçimde: kısa cevaplı 10 soru; isim, film, yıl ve kavram ağırlıklı, sorular farklı. Hepsini cevapla, sonra <b>Sınavı bitir</b>'e bas: puanın ve doğru cevaplar çıkar. Küçük yazım hataları doğru sayılır. İki deneme var.</p>
+    <p class="muted">Daha önce çıkan sınavla aynı biçimde: kısa cevaplı 10 soru; isim, film, yıl ve kavram ağırlıklı, sorular farklı. Hepsini cevapla, sonra <b>Sınavı bitir</b>'e bas: puanın ve doğru cevaplar çıkar. Küçük yazım hataları doğru sayılır. Dört deneme var.</p>
     <div id="denemeRoot"></div>
   </section>
 
@@ -639,6 +639,9 @@ const fbEl=document.getElementById("fb");
 function expected(item,count){const parts=item.a.split(" · ");return Array.from({length:count},(_,k)=>parts[Math.min(k,parts.length-1)])}
 function grade(item,vals){const exp=expected(item,vals.length);let r=vals.map((v,k)=>judge(v,exp[k]));
   if(vals.length===2&&exp[0]!==exp[1]&&r.some(x=>x!=="ok")){const sw=[judge(vals[0],exp[1]),judge(vals[1],exp[0])];const good=x=>x.filter(y=>y==="ok"||y==="close").length;if(good(sw)>good(r))r=sw}
+  if(vals.length>2&&new Set(exp).size===exp.length&&r.some(x=>x!=="ok")){const rank={ok:2,close:1},used=new Set();
+    const r2=vals.map(v=>{if(!v.trim())return "empty";let bj=-1,bs="bad";exp.forEach((p,j)=>{if(used.has(j))return;const s=judge(v,p);if((rank[s]||0)>(rank[bs]||0)){bj=j;bs=s}});if(bj>=0)used.add(bj);return bs});
+    const good=x=>x.filter(y=>y==="ok"||y==="close").length;if(good(r2)>good(r))r=r2}
   return r}
 function renderFB(){fbEl.innerHTML="";fbList.forEach((item,idx)=>{
   const id="f"+item.i;const d=mk("div","q");
@@ -706,6 +709,30 @@ const DENEME=[
   ["Visconti'nin Sicilyalı balıkçıları anlattığı film hangisidir?","Yer Sarsılıyor",["film"],"1948."],
   ["Arnheim'ın sinema kitabının adı nedir?","Sanat Olarak Sinema",["kitap"],"Sinemayı sanat yapan, gerçeklikten eksik olan yönleridir."],
   ["Yeni Dalga'nın ekolleşememesinin iki nedenini yazınız.","Amerikan emperyalizmi · soğuk savaş (ortak bakış yok)",["1. neden","2. neden"]]
+ ]},
+ {t:"Deneme 3",qs:[
+  ["Hocanın altını çizdiği cümleyi tamamlayınız: \"Sinema … bir edinimdir.\"","ekonomi politik",["boşluk"]],
+  ["Dalí ile birlikte Endülüs Köpeği'ni çeken yönetmen kimdir, film hangi yıl çekilmiştir?","Luis Buñuel · 1928 / 1929",["yönetmen","yıl"],"1928'de çekildi, 1929'da gösterildi; ikisi de kabul."],
+  ["Türkiye'de yeni gerçekçi anlayışa örnek gösterilen film ve yönetmeni nedir?","Umut · Yılmaz Güney",["film","yönetmen"]],
+  ["Bazin'in etkisinin en çok görüldüğü öğrencisi kimdir?","François Truffaut",["yönetmen"],"Diğer öğrencisi Godard."],
+  ["Resnais'nin Hiroşima Sevgilim'de iki zaman düzeyini aynılaştırarak oluşturduğu zaman türü nedir?","öznel zaman / öznel",["kavram"]],
+  ["Vertov'un benimsediği Brechtyen bakış açısı nedir?","yabancılaşma / yabancılaştırma",["kavram"]],
+  ["Sovyet sinemasının filmlerini kurduğu üç aşamalı Marksist yöntem nedir?","tez · antitez · sentez",["1","2","3"]],
+  ["MGM yapımı iki ünlü filmi yazınız.","Oz Büyücüsü · Rüzgâr Gibi Geçti",["1. film","2. film"]],
+  ["Yeni Dalga'nın tercih ettiği, öykünün bazı öğelerini dışarıda bırakan anlatım türü nedir?","eliptik anlatım / eliptik",["anlatım"]],
+  ["Yeni gerçekçiliği doğuran dört sorundan ikisini yazınız.","politik kaos / siyasi kaos / açlık / işsizlik / yoksulluk / fakirlik / insan ilişkilerinin çürümesi / ilişkilerin çürümesi",["1. sorun","2. sorun"],"Dördü: politik kaos · açlık ve işsizlik · yoksulluk · insan ilişkilerinin çürümesi."]
+ ]},
+ {t:"Deneme 4",qs:[
+  ["Griffith'in getirdiği 3 nokta aydınlatmadaki üç ışık nedir?","anahtar ışık / anahtar · yan anahtar (dolgu) ışık / yan anahtar / dolgu · arka ışık / arka",["1. ışık","2. ışık","3. ışık"]],
+  ["I. Dünya Savaşı'na kadar dünyanın en büyük film yapımcısı hangi ülkeydi?","Fransa",["ülke"],"Savaşla liderlik Amerika'ya geçti."],
+  ["Visconti'nin Tutku filmi hangi yıl çekilmiştir?","1943",["yıl"]],
+  ["Roma Açık Şehir'in devamı sayılan iki Rossellini filmi hangileridir?","Hemşehri (Paisà) · Almanya Sıfır Yılı",["1. film","2. film"]],
+  ["Yeni Dalga'da ticari başarı kazananlar grubundan bir yönetmen yazınız.","Alexandre Astruc / Roger Vadim / Louis Malle",["yönetmen"]],
+  ["Yeni Dalga'da Cahiers du Cinéma çevresinden bir yönetmen yazınız.","François Truffaut / Jean-Luc Godard / Éric Rohmer",["yönetmen"]],
+  ["Arnheim'a göre sinemayı sanat yapan nedir?","gerçeklikten eksik olan yönleri / gerçeklikten eksik yönleri / eksik yönleri / eksiklikleri / eksiklik",["cevap"],"Sinema gerçekliğin mekanik kopyası değildir."],
+  ["Münsterberg sinemayı hangi filozofun felsefesi izinde ele almıştır?","Kant",["filozof"]],
+  ["Warner Bros setteki yetersizliği gizlemek için ne kullanmıştır?","sis makinesi / sis / duman",["cevap"]],
+  ["Hollywood biçimci kuramı hangi amaçla kullanmıştır?","kapitalizm propagandası / kapitalist propaganda / kapitalizmin propagandası",["amaç"],"Sosyal teoriye dayanmadan, izleyiciyi ikna için."]
  ]}
 ];
 const DK="fk-deneme-v1";let dState=store.get(DK,{});
