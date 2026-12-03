@@ -172,6 +172,12 @@ button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
 .exp{margin-top:8px;font-size:.9rem}
 .exp:empty{display:none}
 h3.sub{margin:26px 0 10px}
+.sendbox{margin-top:10px;border:2px solid var(--accent);padding:10px 12px;background:var(--surface)}
+.sendbox .lbl{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--accent);margin-bottom:6px}
+.sendbox textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.8rem;padding:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:6em}
+.sendbox .muted{font-size:.82rem;margin-top:6px}
+a.btnlink{display:inline-block;font-size:.88rem;border:1px solid var(--accent);background:var(--accent);color:var(--surface);padding:5px 12px;text-decoration:none}
+a.btnlink:hover{filter:brightness(1.1)}
 </style>
 
 <div class="wrap"><div style="background:var(--accent-soft);border-left:3px solid var(--accent);padding:8px 12px;margin-bottom:14px;font-size:.88rem">İnternetsiz sürüm: boşluk doldurma, test ve klasiklerin ön kontrolü internetsiz çalışır. Claude'un ayrıntılı kontrolü için claude.ai'deki sayfayı kullan.</div>
@@ -734,10 +740,18 @@ document.querySelectorAll("#klasik details").forEach((d,i)=>{
     out.innerHTML="";const kw=rubricCheck(i,text)||kwCheck(text);if(kw)out.append(kw);
     if(window.OFFLINE_APP){const on=navigator.onLine;st.textContent=on?"Bu puan internetsiz anahtardan. Claude'un ayrıntılı kontrolü için: ":"Ön kontrol aşağıda. İnternet gelince Claude'a gönderebilirsin: ";
       const msg=buildPrompt(text,true);
-      const cp=mk("button","pri","Kopyala ve Claude'da aç");cp.type="button";
-      const help=mk("span",null," Düğme soruyu, örnek cevabı ve senin cevabını tek mesaj olarak kopyalar. Açılan yeni Claude sohbetine yapıştırıp gönder; Claude puanlayıp düzeltir.");
-      cp.onclick=()=>{const go=ok=>{cp.textContent=ok?"Kopyalandı":"Kopyalanamadı, aşağıdaki metni seçip kopyala";if(!ok){const box=mk("textarea");box.value=msg;box.readOnly=true;box.style.minHeight="8em";out.prepend(box);box.select()}if(on&&ok)window.open("https://claude.ai/new","_blank")};try{navigator.clipboard.writeText(msg).then(()=>go(true),()=>go(false))}catch(e){go(false)}};
-      st.append(cp,help);return}
+      const wrap=mk("div","sendbox");
+      wrap.append(mk("div","lbl","Claude'a gönderilecek mesaj (soru + örnek cevap + senin cevabın)"));
+      const box=mk("textarea");box.value=msg;box.readOnly=true;box.rows=5;
+      const row2=mk("div","row");
+      const cp=mk("button","pri","1 · Mesajı kopyala");cp.type="button";
+      const link=mk("a","btnlink","2 · Claude'u aç");link.href="https://claude.ai/new";link.target="_blank";link.rel="noopener";
+      row2.append(cp,link);
+      wrap.append(box,row2,mk("div","muted","Kopyaladıktan sonra Claude'u aç, yeni sohbete yapıştır ve gönder. Kopyalama olmazsa kutuya uzun basıp \"Tümünü Seç\" → \"Kopyala\" de."));
+      cp.onclick=()=>{let ok=false;try{box.focus();box.setSelectionRange(0,box.value.length);ok=document.execCommand("copy")}catch(e){}
+        try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(msg).then(()=>{cp.textContent="✓ Kopyalandı"},()=>{});ok=true}}catch(e){}
+        cp.textContent=ok?"✓ Kopyalandı":"Kutudaki metni elle kopyala";box.blur()};
+      st.append(on?"":"İnternet gelince bu mesajı Claude'a gönder.");out.prepend(wrap);return}
     if(!navigator.onLine){pendAdd(i);st.textContent="İnternet yok: ön kontrol aşağıda. Cevabın sıraya alındı; internet gelince yukarıdaki \"Bekleyenleri kontrol et\"e basarsan Claude ayrıntılı kontrol eder.";return}
     const sample=await samplePromise;
     if(!sample){st.textContent="Claude bu görünümde kullanılamıyor; anahtar kavram kontrolü yapıldı, örnek cevapla karşılaştır.";model.hidden=false;shw.textContent="Örnek cevabı gizle";return}
